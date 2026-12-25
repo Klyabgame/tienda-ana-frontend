@@ -1,0 +1,104 @@
+<section class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+  <div class="mb-8 text-center">
+    <h1 class="font-display text-4xl font-semibold text-on-surface sm:text-5xl">
+      Nuestro catálogo
+    </h1>
+    <p class="mt-2 text-on-surface-variant">
+      Colonias, cremas y ropa. Elige tu favorito y escríbenos por WhatsApp.
+    </p>
+  </div>
+
+  <div class="mb-6 flex flex-col gap-4">
+    <label
+      class="flex items-center gap-2 rounded-full border border-outline-variant bg-surface-lowest px-4 py-2 focus-within:border-primary"
+    >
+      <mat-icon fontIcon="search" class="text-on-surface-variant" />
+      <input
+        type="search"
+        [value]="searchText()"
+        (input)="onSearchInput($event)"
+        placeholder="Buscar productos…"
+        aria-label="Buscar productos"
+        class="w-full bg-transparent text-on-surface outline-none placeholder:text-on-surface-variant"
+      />
+    </label>
+
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <app-category-filter
+        [categories]="categories.value() ?? []"
+        [selected]="categoria() ?? null"
+        (categorySelect)="selectCategory($event)"
+      />
+      <app-sort-select [value]="sort()" (sortChange)="changeSort($event)" />
+    </div>
+  </div>
+
+  @if (products.error()) {
+    <app-error-state (retry)="products.reload()" />
+  } @else if (products.isLoading() && !products.hasValue()) {
+    <div class="grid grid-cols-2 gap-5 lg:grid-cols-3">
+      @for (item of skeletons; track item) {
+        <app-product-card-skeleton />
+      }
+    </div>
+  } @else {
+    @let result = products.value();
+    @if (result && result.total > 0) {
+      <p class="mb-4 text-sm text-on-surface-variant" aria-live="polite">
+        Mostrando {{ range(result.page, result.pageSize, result.total) }} de {{ result.total }}
+        productos
+      </p>
+      <div
+        class="grid grid-cols-2 gap-5 transition-opacity lg:grid-cols-3"
+        [class.opacity-50]="products.isLoading()"
+      >
+        @for (product of result.items; track product.id) {
+          <app-product-card [product]="product" />
+        }
+      </div>
+
+      @if (result.totalPages > 1) {
+        <nav class="mt-10 flex items-center justify-center gap-2" aria-label="Paginación">
+          <button
+            type="button"
+            class="rounded-full border border-outline-variant px-4 py-1.5 text-sm disabled:opacity-40"
+            [disabled]="result.page <= 1"
+            (click)="goToPage(result.page - 1)"
+          >
+            Anterior
+          </button>
+          @for (n of pagesOf(result.totalPages); track n) {
+            <button
+              type="button"
+              class="h-9 w-9 rounded-full text-sm font-medium"
+              [class]="
+                n === result.page
+                  ? 'bg-primary text-on-primary'
+                  : 'border border-outline-variant text-on-surface-variant hover:border-primary'
+              "
+              [attr.aria-current]="n === result.page ? 'page' : null"
+              (click)="goToPage(n)"
+            >
+              {{ n }}
+            </button>
+          }
+          <button
+            type="button"
+            class="rounded-full border border-outline-variant px-4 py-1.5 text-sm disabled:opacity-40"
+            [disabled]="result.page >= result.totalPages"
+            (click)="goToPage(result.page + 1)"
+          >
+            Siguiente
+          </button>
+        </nav>
+      }
+    } @else {
+      <app-empty-state
+        title="Sin resultados"
+        message="No encontramos productos con esos criterios. Prueba con otra búsqueda o categoría."
+        [actionLabel]="hasFilters() ? 'Limpiar filtros' : ''"
+        (action)="clearFilters()"
+      />
+    }
+  }
+</section>

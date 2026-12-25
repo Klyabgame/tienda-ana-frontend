@@ -1,0 +1,79 @@
+<section class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+  @if (product.error()) {
+    <app-error-state (retry)="product.reload()" />
+  } @else if (product.isLoading() && !product.hasValue()) {
+    <div class="grid animate-pulse gap-10 md:grid-cols-2" aria-hidden="true">
+      <div class="aspect-[4/5] rounded-2xl bg-surface-container"></div>
+      <div class="space-y-4">
+        <div class="h-4 w-1/4 rounded bg-surface-container"></div>
+        <div class="h-8 w-2/3 rounded bg-surface-container"></div>
+        <div class="h-24 rounded bg-surface-container"></div>
+      </div>
+    </div>
+  } @else {
+    @let item = product.value();
+    @if (item) {
+      <nav class="mb-6 text-sm text-on-surface-variant" aria-label="Migas de pan">
+        <a routerLink="/" class="hover:text-primary">Catálogo</a>
+        <span class="mx-2">/</span>
+        <a
+          routerLink="/"
+          [queryParams]="{ categoria: item.category.slug }"
+          class="hover:text-primary"
+        >
+          {{ item.category.name }}
+        </a>
+      </nav>
+
+      <div class="grid gap-10 md:grid-cols-2">
+        <app-product-gallery [images]="item.images" [alt]="item.name" />
+
+        <div class="flex flex-col gap-5">
+          <div>
+            <p class="text-xs uppercase tracking-wide text-on-surface-variant">
+              {{ item.category.name }}
+            </p>
+            <h1 class="mt-1 font-display text-3xl font-semibold text-on-surface sm:text-4xl">
+              {{ item.name }}
+            </h1>
+          </div>
+
+          <p class="text-2xl font-medium text-primary">{{ price() | penCurrency }}</p>
+          <p class="leading-relaxed text-on-surface-variant">{{ item.description }}</p>
+
+          <app-variant-selector
+            [variants]="item.variants"
+            [selectedId]="selectedVariant()?.id ?? null"
+            (selectVariant)="selectedVariant.set($event)"
+          />
+
+          <p
+            class="text-sm"
+            [class]="availableStock() > 0 ? 'text-on-surface-variant' : 'text-error'"
+          >
+            @if (availableStock() > 0) {
+              Disponible: {{ availableStock() }}
+              {{ availableStock() === 1 ? 'unidad' : 'unidades' }}
+            } @else {
+              Agotado por el momento. Escríbenos para consultar reposición.
+            }
+          </p>
+
+          <a
+            [href]="whatsappLink()"
+            target="_blank"
+            rel="noopener"
+            class="inline-flex items-center justify-center gap-2 rounded-full bg-whatsapp px-6 py-3 font-medium text-white transition hover:bg-whatsapp-dark"
+          >
+            <mat-icon fontIcon="chat" />
+            Contáctanos por WhatsApp
+          </a>
+        </div>
+      </div>
+
+      <app-related-products [products]="related.value() ?? []" />
+    } @else {
+      <app-not-found-page />
+    }
+  }
+</section>

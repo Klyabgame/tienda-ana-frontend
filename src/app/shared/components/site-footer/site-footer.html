@@ -1,0 +1,19 @@
+<footer class="border-t border-outline-variant/60 bg-surface-low">
+  <div
+    class="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 text-sm text-on-surface-variant sm:flex-row sm:items-center sm:justify-between sm:px-6"
+  >
+    <div>
+      <p class="font-display text-lg text-on-surface">{{ site.name }}</p>
+      <p>{{ site.tagline }} · {{ year }}</p>
+    </div>
+    <a
+      [href]="chatLink()"
+      target="_blank"
+      rel="noopener"
+      class="inline-flex items-center gap-2 self-start rounded-full border border-whatsapp/40 px-4 py-2 font-medium text-whatsapp-dark transition hover:bg-whatsapp/10 sm:self-auto"
+    >
+      <mat-icon fontIcon="chat" class="text-lg" />
+      Escríbenos por WhatsApp
+    </a>
+  </div>
+</footer>
