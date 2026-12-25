@@ -1,0 +1,103 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+env:
+  DEPLOY_PATH: ${{ vars.DEPLOY_PATH || '/var/www/boutiqueana.com.pe' }}
+  APP_NAME: tienda-ana
+  APP_PORT: ${{ vars.APP_PORT || '4000' }}
+  APP_HOSTS: ${{ vars.APP_HOSTS || 'boutiqueana.com.pe,www.boutiqueana.com.pe' }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npx ng lint
+      - run: npx ng test --watch=false
+      - run: npx ng build
+
+      - name: Configurar SSH
+        run: |
+          install -m 700 -d ~/.ssh
+          echo "${{ secrets.SSH_KEY }}" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          ssh-keyscan -H "${{ secrets.VPS_HOST }}" >> ~/.ssh/known_hosts
+
+      # Cada despliegue va a releases/<commit>; la versión activa es el enlace "current"
+      - name: Subir release al VPS
+        run: |
+          SSH="ssh -i ~/.ssh/id_deploy"
+          REMOTE="${{ secrets.SSH_USER }}@${{ secrets.VPS_HOST }}"
+          RELEASE_DIR="${DEPLOY_PATH}/releases/${GITHUB_SHA}"
+          $SSH "$REMOTE" "mkdir -p '${RELEASE_DIR}'"
+          rsync -az --delete -e "$SSH" dist/ "$REMOTE:${RELEASE_DIR}/dist/"
+          rsync -az -e "$SSH" ecosystem.config.cjs "$REMOTE:${DEPLOY_PATH}/ecosystem.config.cjs"
+
+      - name: Activar release, verificar y revertir si falla
+        run: |
+          ssh -i ~/.ssh/id_deploy "${{ secrets.SSH_USER }}@${{ secrets.VPS_HOST }}" \
+            "DEPLOY_PATH='${DEPLOY_PATH}' APP_NAME='${APP_NAME}' APP_PORT='${APP_PORT}' APP_HOSTS='${APP_HOSTS}' RELEASE='${GITHUB_SHA}' bash -s" <<'EOF'
+          set -euo pipefail
+          export DEPLOY_PATH APP_NAME APP_PORT APP_HOSTS
+          cd "$DEPLOY_PATH"
+
+          PREV=""
+          if [ -L current ]; then PREV="$(readlink current)"; fi
+
+          point_current() {
+            ln -sfn "$1" current.tmp
+            mv -T current.tmp current
+          }
+
+          reload() {
+            pm2 startOrReload "$DEPLOY_PATH/ecosystem.config.cjs" --update-env
+          }
+
+          healthy() {
+            local host="${APP_HOSTS%%,*}"
+            for _ in $(seq 1 10); do
+              if curl -fsS -o /dev/null -H "Host: $host" "http://127.0.0.1:${APP_PORT}/"; then
+                return 0
+              fi
+              sleep 2
+            done
+            return 1
+          }
+
+          point_current "$DEPLOY_PATH/releases/$RELEASE"
+
+          if reload && healthy; then
+            pm2 save
+            # Conserva las 3 últimas y nunca borra la activa
+            cd releases
+            ACTIVE="$(basename "$(readlink -f ../current)")"
+            ls -1t | tail -n +4 | grep -vxF "$ACTIVE" | xargs -r rm -rf --
+            echo "Release $RELEASE activa"
+            exit 0
+          fi
+
+          echo "::error::La nueva versión no respondió en el puerto ${APP_PORT}"
+          if [ -n "$PREV" ]; then
+            echo "Volviendo a $PREV"
+            point_current "$PREV"
+            reload || true
+          else
+            echo "No hay versión anterior a la que volver"
+          fi
+          exit 1
+          EOF
