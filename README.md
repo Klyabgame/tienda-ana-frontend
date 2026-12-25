@@ -1,60 +1,75 @@
-# TiendaAnaFrontend
+# Tienda Ana — Frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.2.
+Catálogo web para un negocio de **colonias, cremas y ropa**. Los clientes exploran los productos, los filtran y escriben por WhatsApp para comprar. No hay login, carrito ni pagos.
 
-## Development server
+## Funcionalidades
 
-To start a local development server, run:
+- **Catálogo:** buscador, filtro por categoría, orden por precio o nombre, paginación y etiqueta "Agotado".
+- **Detalle de producto** (`/producto/:slug`): fotos, descripción, precio en soles, stock, tallas, colores o tamaño en ml, y productos relacionados.
+- **WhatsApp:** el botón "Contáctanos por WhatsApp" abre un chat con el producto, la variante elegida y el enlace ya escritos.
+- **Estados:** carga, error, "sin resultados" y página 404.
 
-```bash
-ng serve
-```
+## Tecnologías
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Angular 22 (standalone, signals, SSR) · Angular Material · Tailwind CSS 4 · ESLint · Prettier · Vitest
 
-## Code scaffolding
+## Requisitos
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+- **Node.js 22.22.3 o superior** (Angular 22 no funciona con Node 20). Con nvm: `nvm install 22 && nvm use 22`.
+- npm 10 o superior.
 
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Cómo levantarlo
 
 ```bash
-ng generate --help
+npm install
+npm start
 ```
 
-## Building
+Abre <http://localhost:4200>. La página se recarga sola al guardar cambios.
 
-To build the project run:
+## Comandos útiles
+
+| Comando                | Qué hace                                  |
+| ---------------------- | ----------------------------------------- |
+| `npm start`            | Servidor de desarrollo                    |
+| `npm run build`        | Build de producción (con SSR)             |
+| `npm test`             | Pruebas unitarias                         |
+| `npm run lint`         | Revisa el código con ESLint               |
+| `npm run format`       | Formatea el código con Prettier           |
+| `npm run format:check` | Verifica el formato sin modificar nada    |
+
+### Probar el build de producción
 
 ```bash
-ng build
+npm run build
+NG_ALLOWED_HOSTS=localhost PORT=4000 npm run serve:ssr:tienda-ana-frontend
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+El servidor rechaza hosts no autorizados. En producción, añade tu dominio en `security.allowedHosts` de `angular.json` o en la variable `NG_ALLOWED_HOSTS`.
 
-## Running unit tests
+## Configuración
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+Todo está en `src/app/core/config/site.config.ts`:
 
-```bash
-ng test
+- `whatsappNumber`: número de WhatsApp en formato internacional, sin `+` (hoy es `51XXXXXXXXX`, **reemplázalo por el real**).
+- `name`, `tagline`, `currency`, `locale` y `pageSize` (productos por página).
+
+Los colores se cambian en un solo lugar: la paleta de `src/material-theme.scss`. Tailwind los toma de ahí automáticamente.
+
+## Estructura
+
+```text
+src/app/
+├── core/       Modelos, repositorio de datos, datos de ejemplo, servicio de WhatsApp y configuración
+├── shared/     Componentes reutilizables (tarjeta, header, footer, estados) y utilidades
+└── features/   Páginas: catalog, product-detail, not-found
 ```
 
-## Running end-to-end tests
+## Datos de ejemplo y base de datos
 
-For end-to-end (e2e) testing, run:
+Por ahora los productos salen de `MockProductRepository` (12 productos en `core/data/mock-products.ts`). Los componentes solo usan la clase abstracta `ProductRepository`, así que conectar una base de datos real no requiere cambiar la interfaz:
 
-```bash
-ng e2e
-```
+1. Crea `ApiProductRepository`, que extienda `ProductRepository` e implemente sus cuatro métodos.
+2. En `src/app/app.config.ts`, cambia `useClass: MockProductRepository` por `useClass: ApiProductRepository`.
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
-# tienda-ana-frontend
+Las fotos de ejemplo están en `public/images/products/`. Cuando tengas las reales, cambia las URLs de `images` en tus datos.
