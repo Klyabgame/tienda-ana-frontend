@@ -15,7 +15,7 @@ module.exports = {
       kill_timeout: 5000,
       env: {
         NODE_ENV: 'production',
-        PORT: process.env.APP_PORT || '4000',
+        PORT: process.env.APP_PORT || '4001',
         NG_ALLOWED_HOSTS: process.env.APP_HOSTS || 'boutiqueana.com.pe,www.boutiqueana.com.pe',
       },
     },

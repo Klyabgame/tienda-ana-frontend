@@ -12,7 +12,7 @@ concurrency:
 env:
   DEPLOY_PATH: ${{ vars.DEPLOY_PATH || '/var/www/boutiqueana.com.pe' }}
   APP_NAME: tienda-ana
-  APP_PORT: ${{ vars.APP_PORT || '4000' }}
+  APP_PORT: ${{ vars.APP_PORT || '4001' }}
   APP_HOSTS: ${{ vars.APP_HOSTS || 'boutiqueana.com.pe,www.boutiqueana.com.pe' }}
 
 jobs:
