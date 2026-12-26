@@ -53,6 +53,7 @@ jobs:
           ssh -i ~/.ssh/id_deploy "${{ secrets.SSH_USER }}@${{ secrets.VPS_HOST }}" \
             "DEPLOY_PATH='${DEPLOY_PATH}' APP_NAME='${APP_NAME}' APP_PORT='${APP_PORT}' APP_HOSTS='${APP_HOSTS}' RELEASE='${GITHUB_SHA}' bash -s" <<'EOF'
           set -euo pipefail
+          export PATH="$HOME/.nvm/versions/node/v22.24.0/bin:$PATH"
           export DEPLOY_PATH APP_NAME APP_PORT APP_HOSTS
           cd "$DEPLOY_PATH"
 
