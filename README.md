@@ -42,7 +42,7 @@ Abre <http://localhost:4200>. La página se recarga sola al guardar cambios.
 
 ```bash
 npm run build
-NG_ALLOWED_HOSTS=localhost PORT=4001 npm run serve:ssr:tienda-ana-frontend
+NG_ALLOWED_HOSTS=localhost PORT=4003 npm run serve:ssr:tienda-ana-frontend
 ```
 
 El servidor rechaza hosts no autorizados. En producción, añade tu dominio en `security.allowedHosts` de `angular.json` o en la variable `NG_ALLOWED_HOSTS`.

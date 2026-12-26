@@ -47,10 +47,10 @@ app.use((req, res, next) => {
 
 /**
  * Start the server if this module is the main entry point, or it is ran via PM2.
- * The server listens on the port defined by the `PORT` environment variable, or defaults to 4001.
+ * The server listens on the port defined by the `PORT` environment variable, or defaults to 4003.
  */
 if (isMainModule(import.meta.url) || process.env['pm_id']) {
-  const port = process.env['PORT'] || 4001;
+  const port = process.env['PORT'] || 4003;
   app.listen(port, (error) => {
     if (error) {
       throw error;
