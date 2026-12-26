@@ -12,7 +12,13 @@ Catálogo público para un negocio de colonias, cremas y ropa. Sin login, sin ca
 - `npm start` — servidor de desarrollo.
 - `npx ng lint` · `npx ng build` · `npx ng test --watch=false` — deben pasar antes de dar algo por terminado.
 - `npm run format` / `npm run format:check` — Prettier.
-- Probar el SSR local: `NG_ALLOWED_HOSTS=localhost PORT=4311 node dist/tienda-ana-frontend/server/server.mjs` (`allowedHosts` en `angular.json` está vacío; en producción hay que añadir el dominio real).
+- Probar el SSR local: `NG_ALLOWED_HOSTS=localhost PORT=4003 node dist/tienda-ana-frontend/server/server.mjs` (`allowedHosts` en `angular.json` está vacío; los hosts permitidos se pasan por `NG_ALLOWED_HOSTS`, separados por comas). El puerto por defecto es 4003 (`src/server.ts`).
+
+## Despliegue
+- `.github/workflows/deploy.yml`: en cada push a `main` (o manual) corre `npm ci`, `ng lint`, `ng test` y `ng build`; luego sube `dist/` por rsync/SSH al VPS en `$DEPLOY_PATH/releases/<commit>` (por defecto `/var/www/boutiqueana.com.pe`).
+- La release activa es el symlink `current`. Se recarga con pm2 (`ecosystem.config.cjs`, modo cluster, 2 instancias, app `tienda-ana`), se verifica con un `curl` al puerto y, si falla, se vuelve a la release anterior. Se conservan las 3 últimas.
+- Configurable con variables del repo: `DEPLOY_PATH`, `APP_PORT` (4003), `APP_HOSTS` (`boutiqueana.com.pe,www.boutiqueana.com.pe`). Secrets: `SSH_KEY`, `SSH_USER`, `VPS_HOST`.
+- El workflow fija la ruta de Node en el VPS (`~/.nvm/versions/node/v22.24.0`); si se actualiza Node allí, hay que cambiarla.
 
 ## Arquitectura (`src/app`)
 - `core/` — sin UI: `config/site.config.ts` (nombre, número de WhatsApp `51XXXXXXXXX`, moneda, tamaño de página), `models/` (`Product`, `Category`, `Variant`, `ProductQuery`, `PaginatedResult`), `repositories/`, `data/` (mocks), `services/whatsapp.service.ts`.
