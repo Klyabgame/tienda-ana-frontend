@@ -9,22 +9,28 @@
       </span>
     </a>
 
-    <nav aria-label="Categorías" class="flex items-center gap-1 sm:gap-2">
+    <nav aria-label="Principal" class="flex items-center gap-1 sm:gap-2">
       <a
         routerLink="/"
         class="rounded-full px-3 py-1.5 text-sm font-medium text-on-surface-variant transition hover:bg-surface-container hover:text-on-surface"
       >
         Inicio
       </a>
-      @for (category of categoriesResource.value() ?? []; track category.id) {
-        <a
-          [routerLink]="['/']"
-          [queryParams]="{ categoria: category.slug }"
-          class="rounded-full px-3 py-1.5 text-sm font-medium text-on-surface-variant transition hover:bg-surface-container hover:text-on-surface"
-        >
-          {{ category.name }}
-        </a>
-      }
+      <button
+        type="button"
+        [matMenuTriggerFor]="categoriesMenu"
+        class="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-sm font-medium text-on-surface-variant transition hover:bg-surface-container hover:text-on-surface"
+      >
+        Categorías
+        <mat-icon fontIcon="expand_more" />
+      </button>
+      <mat-menu #categoriesMenu="matMenu">
+        @for (category of categoriesResource.value() ?? []; track category.id) {
+          <a mat-menu-item [routerLink]="['/']" [queryParams]="{ categoria: category.slug }">
+            {{ category.name }}
+          </a>
+        }
+      </mat-menu>
     </nav>
   </div>
 </header>
